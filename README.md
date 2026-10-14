@@ -23,7 +23,7 @@ Phase 2 also reads:
 - `SUPABASE_SERVICE_ROLE_KEY` for the crawl queue, embeddings log, and private file storage. Never expose it to the browser.
 - `OPENAI_API_KEY` and optional `OPENAI_EMBED_MODEL` (default `text-embedding-3-small`).
 - `EMBED_COST_PER_MILLION` (default `0.02`) so each embedding call records a cost.
-- `CRON_SECRET`. Vercel cron calls `GET /api/cron/worker` with `Authorization: Bearer <CRON_SECRET>` every minute.
+- `CRON_SECRET`. Vercel cron calls `GET /api/cron/worker` with `Authorization: Bearer <CRON_SECRET>` once a day. The Hobby plan rejects a more frequent schedule.
 
 Phase 3 uses the same service role key and `OPENAI_API_KEY`. Optional chat settings:
 
@@ -33,7 +33,7 @@ Phase 3 uses the same service role key and `OPENAI_API_KEY`. Optional chat setti
 
 Phase 4 uses those same values. The widget token is an HMAC of `SUPABASE_SERVICE_ROLE_KEY`. There is no separate widget secret. `NEXT_PUBLIC_APP_URL` is baked into `public/widget.js` when `npm run dev` or `npm run build` starts.
 
-Phase 5 adds Stripe for USD and Razorpay for INR. PayPal is a second USD provider and does not use an npm package. Fill the price and plan ids in `.env.example` from each provider dashboard. Checkout does not change the plan by itself. A PayPal plan change opens PayPal again and waits for the webhook. Point Stripe webhooks at `/api/webhooks/stripe`, Razorpay webhooks at `/api/webhooks/razorpay`, and PayPal webhooks at `/api/webhooks/paypal`. PayPal signatures are checked with PayPal's verify API. The minute cron still calls `GET /api/cron/worker`. That route moves an ended cancel or an ended past-due plan back to Free, and deletes expired demo bots. Bots and leads stay.
+Phase 5 adds Stripe for USD and Razorpay for INR. PayPal is a second USD provider and does not use an npm package. Fill the price and plan ids in `.env.example` from each provider dashboard. Checkout does not change the plan by itself. A PayPal plan change opens PayPal again and waits for the webhook. Point Stripe webhooks at `/api/webhooks/stripe`, Razorpay webhooks at `/api/webhooks/razorpay`, and PayPal webhooks at `/api/webhooks/paypal`. PayPal signatures are checked with PayPal's verify API. The daily cron still calls `GET /api/cron/worker`. That route moves an ended cancel or an ended past-due plan back to Free, and deletes expired demo bots. Bots and leads stay.
 
 Run [`supabase/migrations/0002_crawl.sql`](supabase/migrations/0002_crawl.sql) after the first migration. It stores page text, claims jobs, and creates the private `bot-sources` bucket. Then run [`supabase/migrations/0003_paypal.sql`](supabase/migrations/0003_paypal.sql) so `subscriptions.provider` can be `paypal`.
 
